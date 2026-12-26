@@ -1,0 +1,6 @@
+{
+  "name": "LocalShare",
+  "description": "Local network file-sharing hub turning your Android device into a private, offline Wi-Fi and hotspot web server.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

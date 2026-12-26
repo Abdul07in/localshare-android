@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalShare — Local File Hub</title>
+  <style>
+    :root {
+      --bg: #eef2f8;
+      --surface: rgba(255, 255, 255, 0.80);
+      --surface-strong: rgba(255, 255, 255, 0.92);
+      --surface-alt: rgba(236, 240, 248, 0.82);
+      --border: rgba(255, 255, 255, 0.95);
+      --border-soft: rgba(16, 19, 25, 0.12);
+      --text: #101319;
+      --muted: #4f596a;
+      --accent: #0357d6;
+      --accent-soft: rgba(3, 87, 214, 0.12);
+      --success: #047857;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #b91c1c;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --radius: 26px;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.09), 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(15, 23, 42, 0.05);
+      --orb1: rgba(4, 104, 252, 0.14);
+      --orb2: rgba(6, 182, 212, 0.12);
+      --orb3: rgba(99, 102, 241, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #070a12;
+      --surface: rgba(20, 26, 40, 0.78);
+      --surface-strong: rgba(26, 34, 52, 0.88);
+      --surface-alt: rgba(16, 21, 33, 0.72);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-soft: rgba(255, 255, 255, 0.14);
+      --text: #f3f6fa;
+      --muted: #a8b3c7;
+      --accent: #78a9ff;
+      --accent-soft: rgba(120, 169, 255, 0.20);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.42), 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.30);
+      --shadow-sm: 0 6px 16px rgba(0, 0, 0, 0.28), 0 2px 4px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      --orb1: rgba(37, 99, 235, 0.26);
+      --orb2: rgba(8, 145, 178, 0.20);
+      --orb3: rgba(79, 70, 229, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(64vw 64vw at 12% 6%, var(--orb1), transparent 65%),
+        radial-gradient(56vw 56vw at 92% 24%, var(--orb2), transparent 65%),
+        radial-gradient(58vw 58vw at 22% 90%, var(--orb3), transparent 65%),
+        var(--bg);
+      background-attachment: scroll;
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 56px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 18px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #2882ff, #0468fc, #0051d4);
+      box-shadow: 0 6px 18px rgba(4, 104, 252, 0.36);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 48px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-strong); color: var(--text); font-size: 14px; font-weight: 600;
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer; transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--surface-strong); }
+    .btn:active { transform: translateY(1px) scale(0.975); box-shadow: none; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary {
+      background: linear-gradient(180deg, #0462ed, #0354d6 55%, #0241a8);
+      border-color: rgba(255, 255, 255, 0.28); color: #fff;
+      box-shadow: 0 8px 20px rgba(3, 84, 214, 0.34), 0 2px 5px rgba(2, 65, 168, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+    }
+    .btn-primary:hover { opacity: 0.95; background: linear-gradient(180deg, #0462ed, #0354d6 55%, #0241a8); }
+    .btn-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.45); background: var(--danger-soft); }
+    .btn-sm { min-height: 48px; padding: 6px 14px; font-size: 13px; }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-soft); border-radius: 20px;
+      padding: 34px 20px; text-align: center; cursor: pointer;
+      background: var(--surface-alt);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.45);
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.008); }
+    .dropzone-icon {
+      width: 48px; height: 48px; border-radius: 16px; margin: 0 auto 12px;
+      background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+      border: 1px solid rgba(4, 104, 252, 0.18);
+      box-shadow: var(--shadow-sm);
+    }
+    .dropzone h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .dropzone p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    input[type="file"] { display: none; }
+
+    /* Search & Sort */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .input, select {
+      min-height: 48px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border-soft); background: var(--surface-alt); color: var(--text);
+      font-size: 14px; outline: none;
+    }
+    .input:focus, select:focus { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+    .search-input { flex: 1; min-width: 180px; }
+    .note-textarea {
+      width: 100%; min-height: 68px; max-height: 200px; resize: vertical;
+      padding: 12px 14px; border-radius: 18px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.06);
+      font-family: inherit; font-size: 13.5px; line-height: 1.45; outline: none;
+    }
+    .note-textarea:focus { border-color: var(--accent); }
+    .note-text { white-space: pre-wrap; word-break: break-word; font-size: 13.5px; color: var(--text); }
+
+    /* List items */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .row-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 13px 15px; border: 1px solid var(--border);
+      border-radius: 18px; background: var(--surface-alt);
+      box-shadow: var(--shadow-sm);
+    }
+    .row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .badge-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; font-size: 11px; font-weight: 700;
+      background: var(--surface-alt); color: var(--accent); text-transform: uppercase;
+    }
+    .file-meta { min-width: 0; flex: 1; }
+    .file-name {
+      font-size: 14px; font-weight: 600; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .file-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .row-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+
+    /* Progress bar */
+    .progress-wrap { width: 100%; height: 6px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; margin-top: 8px; }
+    .progress-bar { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.15s linear; }
+    .progress-bar.done { background: var(--success); }
+    .progress-bar.fail { background: var(--danger); }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 34px 16px; color: var(--muted); font-size: 13px; }
+
+    /* Pair Gate */
+    .pair-wrap { max-width: 400px; margin: 56px auto; }
+    .pair-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .pin-input {
+      width: 100%; text-align: center; font-size: 24px; letter-spacing: 0.25em;
+      font-weight: 700; height: 52px; margin: 16px 0 12px;
+    }
+    .error-msg {
+      background: var(--danger-soft); color: var(--danger); padding: 10px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 12px;
+    }
+    .hint-msg {
+      background: var(--success-soft); color: var(--success); padding: 10px 12px;
+      border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+    }
+    .wp-card {
+      border-color: rgba(4, 104, 252, 0.35);
+      box-shadow: var(--shadow-md);
+    }
+    .wp-stage {
+      width: 100%; border-radius: 18px; overflow: hidden; background: #070A12;
+      border: 1px solid rgba(148, 163, 184, 0.25); position: relative;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 180px; margin-top: 12px;
+    }
+    .wp-stage video { width: 100%; max-height: 460px; display: block; background: #000; }
+    .wp-audio-box {
+      padding: 28px 20px; text-align: center; color: #F3F6FA; width: 100%;
+    }
+    .wp-audio-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; word-break: break-word; }
+    .wp-audio-sub { font-size: 13px; color: #B5C0D4; }
+    .wp-overlay {
+      position: absolute; inset: 0; background: rgba(7, 10, 18, 0.72);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 16px; text-align: center; color: #F3F6FA;
+    }
+    .wp-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 12px;
+    }
+    .wp-volume { min-height: 48px; width: 110px; accent-color: var(--accent); cursor: pointer; }
+    .wp-progress { width: 100%; height: 6px; border-radius: 99px; background: var(--surface-alt); overflow: hidden; margin-top: 12px; border: 1px solid var(--border); }
+    .wp-progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s linear; width: 0%; }
+    .hidden { display: none !important; }
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 600px) {
+      .row-item { flex-direction: column; align-items: stretch; }
+      .row-actions { justify-content: flex-end; }
+      header, .card, .btn {
+        backdrop-filter: blur(10px) saturate(140%);
+        -webkit-backdrop-filter: blur(10px) saturate(140%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 2l4 4-4 4"/>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LocalShare</div>
+          <div class="brand-sub" id="device-subtitle">Connecting to local hub...</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="pill" id="conn-pill"><span class="dot"></span><span id="conn-text">Online</span></span>
+        <button class="btn btn-sm" id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+      </div>
+    </header>
+
+    <!-- PIN Pairing Gate -->
+    <section id="pair-section" class="pair-wrap hidden">
+      <div class="card">
+        <div class="pair-title">Enter session PIN</div>
+        <p class="muted">Enter the PIN shown on your Android device to pair and exchange files over this local network.</p>
+        <input id="device-name-input" class="input" type="text" placeholder="Optional device name (e.g. Work Laptop)" maxlength="40" style="width:100%;margin-top:14px;" />
+        <input id="pin-input" class="input mono pin-input" type="text" inputmode="numeric" maxlength="8" placeholder="••••••" autocomplete="off" aria-label="Session PIN" />
+        <div id="pair-hint" class="hint-msg hidden"></div>
+        <div id="pair-error" class="error-msg hidden"></div>
+        <button id="pair-btn" class="btn btn-primary" style="width:100%;" type="button">Connect to Hub</button>
+      </div>
+    </section>
+
+    <!-- Main App -->
+    <main id="main-section" class="hidden">
+      <div id="watch-party-ended-banner" class="hint-msg hidden" role="status">Watch Party ended by host.</div>
+      <section id="watch-party-section" class="card wp-card hidden" aria-label="Watch Party">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div style="min-width:0;flex:1;">
+            <div class="card-title" id="wp-title">Watch Party</div>
+            <div class="muted" id="wp-subtitle">Host controls playback · Synced automatically</div>
+          </div>
+          <span class="pill" id="wp-status-pill"><span class="dot"></span><span id="wp-status-text">Live</span></span>
+        </div>
+        <div id="wp-lobby" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;">
+          <span class="muted" id="wp-media-meta">Stream directly with everyone paired to this hub.</span>
+          <button type="button" class="btn btn-primary" id="wp-join-btn">Join Watch Party</button>
+        </div>
+        <div id="wp-player-wrap" class="hidden">
+          <div class="wp-stage" id="wp-stage">
+            <div id="wp-media-slot" style="width:100%;"></div>
+            <div id="wp-autoplay-overlay" class="wp-overlay hidden">
+              <div style="font-weight:600;font-size:15px;">Tap to start synced playback</div>
+              <button type="button" class="btn btn-primary" id="wp-tap-play-btn">Play with Audio</button>
+            </div>
+            <div id="wp-error-overlay" class="wp-overlay hidden">
+              <div id="wp-error-text" style="font-size:14px;">This format cannot stream in your browser.</div>
+              <a id="wp-download-fallback" class="btn btn-primary" href="#" download>Download File</a>
+            </div>
+          </div>
+          <div class="wp-progress" aria-hidden="true"><div class="wp-progress-fill" id="wp-progress-fill"></div></div>
+          <div class="wp-controls">
+            <span class="mono muted" id="wp-time-label">0:00 / 0:00</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="wp-mute-btn">Mute</button>
+              <input type="range" class="wp-volume" id="wp-volume-slider" min="0" max="1" step="0.05" value="1" aria-label="Local volume" />
+              <button type="button" class="btn btn-sm hidden" id="wp-fullscreen-btn">Fullscreen</button>
+              <button type="button" class="btn btn-sm" id="wp-resync-btn">Resync</button>
+              <button type="button" class="btn btn-sm btn-danger" id="wp-leave-btn">Leave</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Upload Files</div>
+            <div class="muted" id="upload-limit-note">Direct local transfer over Wi-Fi or hotspot. No internet required.</div>
+          </div>
+        </div>
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop files or click to select">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3>Drop files here to send</h3>
+          <p>Multiple files supported. Files stream straight to LocalShare/Received.</p>
+          <button type="button" class="btn btn-primary" id="choose-files-btn">Choose Files</button>
+          <input type="file" id="file-input" multiple />
+        </div>
+        <div id="upload-queue" class="list" style="margin-top:14px;"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Shared Files (<span id="files-count">0</span>)</div>
+          <div class="toolbar">
+            <input type="search" id="search-input" class="input search-input" placeholder="Search files..." />
+            <select id="sort-select" aria-label="Sort files">
+              <option value="date">Newest</option>
+              <option value="name">Name</option>
+              <option value="size">Size</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="refresh-btn">Refresh</button>
+          </div>
+        </div>
+        <div id="files-list" class="list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Quick Notes &amp; Clipboard (<span id="notes-count">0</span>)</div>
+            <div class="muted">Exchange links, snippets, or notes live with the host phone.</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger hidden" id="clear-notes-btn">Clear</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+          <textarea id="note-input" class="note-textarea" maxlength="16384" placeholder="Paste link, note, or snippet to send instantly..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center;">
+            <span id="note-feedback" class="muted"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="send-note-btn">Send Note</button>
+          </div>
+        </div>
+        <div id="notes-list" class="list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Activity</div>
+          <span class="muted" id="ws-status">Live updates ready</span>
+        </div>
+        <div id="transfers-list" class="list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Inline seekable media preview modal (powered by HTTP Range 206) -->
+  <div id="media-modal" class="hidden" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:99;background:rgba(5,9,18,0.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;">
+    <div class="card" style="width:100%;max-width:780px;margin:0;padding:18px;">
+      <div class="card-header" style="margin-bottom:12px;">
+        <div class="file-meta">
+          <div class="card-title" id="media-modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Preview</div>
+          <div class="muted">Streaming directly over local Wi-Fi (seek enabled)</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="media-modal-close">Close</button>
+      </div>
+      <div id="media-modal-body" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;min-height:120px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const CHUNK_THRESHOLD_BYTES = 8 * 1024 * 1024; // 8 MB -> resumable chunked upload
+      const DEFAULT_CHUNK_SIZE = 4 * 1024 * 1024; // 4 MB chunks
+      const state = {
+        token: null, // Kept strictly in JS memory
+        session: null,
+        files: [],
+        notes: [],
+        transfers: new Map(),
+        activeXhrs: new Map(),
+        uploadJobs: new Map(),
+        ws: null,
+        sse: null,
+        wsReconnectTimer: null,
+        syncTimer: null,
+        liveConnected: false,
+        pendingQrPin: null,
+        filesReqId: 0,
+        notesReqId: 0,
+        lastFilesSignature: null,
+        searchTimer: null,
+      };
+
+      function extractQrPinFromUrl() {
+        let rawPin = "";
+        try {
+          if (location.hash && location.hash.length > 1) {
+            const hashParams = new URLSearchParams(location.hash.slice(1));
+            rawPin = hashParams.get("pin") || "";
+          }
+          if (!rawPin && location.search && location.search.length > 1) {
+            const queryParams = new URLSearchParams(location.search);
+            rawPin = queryParams.get("pin") || "";
+          }
+          const cleanPin = String(rawPin).replace(/\D/g, "").slice(0, 8);
+          if (cleanPin) {
+            state.pendingQrPin = cleanPin;
+            if (window.history && window.history.replaceState) {
+              const url = new URL(location.href);
+              if (url.hash && url.hash.includes("pin=")) {
+                const hp = new URLSearchParams(url.hash.slice(1));
+                hp.delete("pin");
+                const nextHash = hp.toString();
+                url.hash = nextHash ? "#" + nextHash : "";
+              }
+              if (url.searchParams.has("pin")) {
+                url.searchParams.delete("pin");
+              }
+              window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+            }
+          }
+        } catch (_) {}
+      }
+
+      function showPairScreen() {
+        stopLiveUpdates();
+        el("pair-section").classList.remove("hidden");
+        el("main-section").classList.add("hidden");
+        const hint = el("pair-hint");
+        if (state.pendingQrPin) {
+          el("pin-input").value = state.pendingQrPin;
+          hint.textContent = "✓ PIN autofilled from QR code — tap Connect to Hub.";
+          hint.classList.remove("hidden");
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+
+      const el = (id) => document.getElementById(id);
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+        if (bytes < 1024) return bytes + " B";
+        const units = ["KB", "MB", "GB", "TB"];
+        let v = bytes / 1024;
+        let i = 0;
+        while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+        return (v >= 100 ? v.toFixed(0) : v.toFixed(1)) + " " + units[i];
+      }
+
+      function formatDate(ts) {
+        try { return new Date(ts).toLocaleString(); } catch (_) { return ""; }
+      }
+
+      function authHeaders(extra) {
+        const h = Object.assign({}, extra || {});
+        if (state.token) h["Authorization"] = "Bearer " + state.token;
+        return h;
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(prefersDark ? "dark" : "light");
+
+      el("theme-toggle").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      function setConnectedStatus(ok, text) {
+        const pill = el("conn-pill");
+        const label = el("conn-text");
+        label.textContent = text;
+        pill.style.background = ok ? "var(--success-soft)" : "var(--danger-soft)";
+        pill.style.color = ok ? "var(--success)" : "var(--danger)";
+      }
+
+      async function loadSession() {
+        try {
+          const res = await fetch("/api/session", { headers: authHeaders(), cache: "no-store" });
+          if (!res.ok) throw new Error("Session unavailable");
+          state.session = await res.json();
+          el("device-subtitle").textContent = state.session.deviceName + " · " + state.session.networkMode;
+          const limitLabel = state.session.maxUploadSizeBytes > 0
+            ? formatBytes(state.session.maxUploadSizeBytes)
+            : "Unlimited (free storage)";
+          el("upload-limit-note").textContent =
+            "Max upload: " + limitLabel +
+            " · " + formatBytes(state.session.availableStorageBytes) + " free on host";
+          setConnectedStatus(true, "Connected");
+
+          if (state.session.pinRequired && !state.token) {
+            showPairScreen();
+          } else {
+            state.pendingQrPin = null;
+            el("pair-hint").classList.add("hidden");
+            el("pair-section").classList.add("hidden");
+            el("main-section").classList.remove("hidden");
+            await Promise.all([loadFiles(), loadNotes(), loadWatchParty()]);
+            connectLiveUpdates();
+            startAutoSyncLoop();
+          }
+        } catch (err) {
+          setConnectedStatus(false, "Offline");
+          el("device-subtitle").textContent = "Cannot reach host device";
+        }
+      }
+
+      el("pair-btn").addEventListener("click", async () => {
+        const pin = el("pin-input").value.trim();
+        const deviceName = el("device-name-input").value.trim();
+        const errBox = el("pair-error");
+        errBox.classList.add("hidden");
+        try {
+          const res = await fetch("/api/auth/pair", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin, deviceName }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errBox.textContent = data.error || "Pairing failed.";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          state.token = data.token;
+          state.pendingQrPin = null;
+          el("pin-input").value = "";
+          el("pair-hint").classList.add("hidden");
+          el("pair-section").classList.add("hidden");
+          el("main-section").classList.remove("hidden");
+          await Promise.all([loadFiles(), loadNotes(), loadWatchParty()]);
+          connectLiveUpdates();
+          startAutoSyncLoop();
+        } catch (_) {
+          errBox.textContent = "Network error while pairing.";
+          errBox.classList.remove("hidden");
+        }
+      });
+
+      el("pin-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") el("pair-btn").click();
+      });
+
+      async function loadFiles() {
+        const reqId = ++state.filesReqId;
+        const q = el("search-input").value.trim();
+        const sort = el("sort-select").value;
+        const url = "/api/files?sort=" + encodeURIComponent(sort) + (q ? "&q=" + encodeURIComponent(q) : "");
+        try {
+          const res = await fetch(url, { headers: authHeaders(), cache: "no-store" });
+          if (reqId !== state.filesReqId) return;
+          if (res.status === 401) {
+            state.token = null;
+            showPairScreen();
+            return;
+          }
+          if (!res.ok) return;
+          state.files = await res.json();
+          renderFiles();
+        } catch (_) {}
+      }
+
+      function renderFiles() {
+        const list = el("files-list");
+        el("files-count").textContent = String(state.files.length);
+        const allowDelete = state.session ? Boolean(state.session.allowDelete) : false;
+        const sig = allowDelete + "::" + state.files.map((f) => f.id + "|" + f.sizeBytes + "|" + f.name + "|" + (f.mimeType || "")).join(";;");
+        if (sig === state.lastFilesSignature && list.children.length > 0) return;
+        state.lastFilesSignature = sig;
+        list.textContent = "";
+        if (!state.files.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No files shared yet. Drop files above to send them to the host device.";
+          list.appendChild(empty);
+          return;
+        }
+        for (const f of state.files) {
+          const row = document.createElement("div");
+          row.className = "row-item";
+
+          const left = document.createElement("div");
+          left.className = "row-left";
+
+          const badge = document.createElement("div");
+          badge.className = "badge-icon";
+          badge.textContent = (f.extension || "FILE").slice(0, 4);
+
+          const meta = document.createElement("div");
+          meta.className = "file-meta";
+
+          const name = document.createElement("div");
+          name.className = "file-name";
+          name.textContent = f.name;
+
+          const sub = document.createElement("div");
+          sub.className = "file-sub";
+          sub.textContent = formatBytes(f.sizeBytes) + (f.isDirect ? " · Direct" : "") + " · " + formatDate(f.addedAt) + " · " + f.uploadedBy;
+
+          meta.appendChild(name);
+          meta.appendChild(sub);
+          left.appendChild(badge);
+          left.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+
+          if (isStreamableMedia(f)) {
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "btn btn-sm";
+            playBtn.textContent = "Stream";
+            playBtn.addEventListener("click", () => openMediaPreview(f));
+            actions.appendChild(playBtn);
+          }
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn btn-sm btn-primary";
+          dlBtn.textContent = "Download";
+          dlBtn.addEventListener("click", () => downloadFile(f));
+          actions.appendChild(dlBtn);
+
+          if (allowDelete) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-sm btn-danger";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => deleteFile(f));
+            actions.appendChild(delBtn);
+          }
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          list.appendChild(row);
+        }
+      }
+
+      const VIDEO_EXTS = new Set(["mp4", "m4v", "mov", "mkv", "webm", "avi", "3gp", "3gpp", "ogv", "wmv", "flv", "ts", "m2ts"]);
+      const AUDIO_EXTS = new Set(["mp3", "m4a", "wav", "flac", "aac", "ogg", "oga", "opus", "wma"]);
+
+      function getFileExt(file) {
+        const raw = (file.extension || (file.name || "").split(".").pop() || "").toLowerCase().trim();
+        return raw;
+      }
+
+      function isVideoMedia(file) {
+        const m = (file.mimeType || "").toLowerCase();
+        return m.startsWith("video/") || VIDEO_EXTS.has(getFileExt(file));
+      }
+
+      function isAudioMedia(file) {
+        const m = (file.mimeType || "").toLowerCase();
+        return m.startsWith("audio/") || AUDIO_EXTS.has(getFileExt(file));
+      }
+
+      function isStreamableMedia(file) {
+        return isVideoMedia(file) || isAudioMedia(file);
+      }
+
+      function buildFileUrl(file, inline) {
+        const params = [];
+        if (inline) params.push("inline=1");
+        if (state.token) params.push("token=" + encodeURIComponent(state.token));
+        return "/api/files/" + encodeURIComponent(file.id) + (params.length ? "?" + params.join("&") : "");
+      }
+
+      function downloadFile(file) {
+        // Direct anchor download streams straight to disk with zero RAM usage and HTTP Range resume
+        const a = document.createElement("a");
+        a.href = buildFileUrl(file, false);
+        a.download = file.name;
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function openMediaPreview(file) {
+        const modal = el("media-modal");
+        const body = el("media-modal-body");
+        el("media-modal-title").textContent = file.name;
+        body.textContent = "";
+
+        const isVideo = isVideoMedia(file);
+        const streamUrl = buildFileUrl(file, true);
+        const mediaEl = document.createElement(isVideo ? "video" : "audio");
+        mediaEl.controls = true;
+        mediaEl.autoplay = true;
+        mediaEl.preload = "auto";
+        mediaEl.setAttribute("playsinline", "");
+        if (isVideo) {
+          mediaEl.playsInline = true;
+          mediaEl.style.width = "100%";
+          mediaEl.style.maxWidth = "100%";
+          mediaEl.style.maxHeight = "65vh";
+          mediaEl.style.borderRadius = "14px";
+          mediaEl.style.background = "#000";
+        } else {
+          mediaEl.style.width = "100%";
+        }
+
+        const status = document.createElement("div");
+        status.className = "muted";
+        status.style.width = "100%";
+        status.style.textAlign = "center";
+        status.textContent = "Buffering stream from host device...";
+
+        const fallbackBtn = document.createElement("button");
+        fallbackBtn.type = "button";
+        fallbackBtn.className = "btn btn-sm btn-primary hidden";
+        fallbackBtn.textContent = "Download instead";
+        fallbackBtn.addEventListener("click", () => downloadFile(file));
+
+        mediaEl.addEventListener("canplay", () => {
+          status.textContent = "";
+          fallbackBtn.classList.add("hidden");
+        });
+        mediaEl.addEventListener("waiting", () => {
+          status.textContent = "Buffering...";
+        });
+        mediaEl.addEventListener("playing", () => {
+          status.textContent = "";
+        });
+        mediaEl.addEventListener("error", () => {
+          const code = mediaEl.error ? mediaEl.error.code : 0;
+          let msg = "Unable to stream this file in the browser.";
+          if (code === 2) msg = "Network interrupted while streaming. Check your Wi-Fi connection.";
+          else if (code === 3) msg = "Browser could not decode this video/audio stream.";
+          else if (code === 4) msg = "Format or codec not supported by this browser (try MP4/H.264 or WebM, or download to play locally).";
+          status.className = "error-msg";
+          status.style.marginBottom = "0";
+          status.textContent = msg;
+          fallbackBtn.classList.remove("hidden");
+        });
+
+        mediaEl.src = streamUrl;
+        body.appendChild(mediaEl);
+        body.appendChild(status);
+        body.appendChild(fallbackBtn);
+        modal.classList.remove("hidden");
+        try {
+          const p = mediaEl.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              if (!mediaEl.error && status.className !== "error-msg") {
+                status.textContent = "Tap play to start streaming.";
+              }
+            });
+          }
+        } catch (_) {}
+      }
+
+      function closeMediaPreview() {
+        const modal = el("media-modal");
+        const body = el("media-modal-body");
+        const activeMedia = body.querySelector("video, audio");
+        if (activeMedia) {
+          try { activeMedia.pause(); activeMedia.removeAttribute("src"); activeMedia.load(); } catch (_) {}
+        }
+        body.textContent = "";
+        modal.classList.add("hidden");
+      }
+
+      async function deleteFile(file) {
+        if (!window.confirm('Delete "' + file.name + '" from the host device?')) return;
+        const res = await fetch("/api/files/" + encodeURIComponent(file.id), {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        if (res.ok) await loadFiles();
+      }
+
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadNotes() {
+        const reqId = ++state.notesReqId;
+        try {
+          const res = await fetch("/api/notes", { headers: authHeaders(), cache: "no-store" });
+          if (reqId !== state.notesReqId || !res.ok) return;
+          state.notes = await res.json();
+          renderNotes();
+        } catch (_) {}
+      }
+
+      function renderNotes() {
+        const list = el("notes-list");
+        el("notes-count").textContent = String(state.notes.length);
+        const allowDelete = state.session ? Boolean(state.session.allowDelete) : false;
+        const clearBtn = el("clear-notes-btn");
+        if (state.notes.length > 0 && allowDelete) {
+          clearBtn.classList.remove("hidden");
+        } else {
+          clearBtn.classList.add("hidden");
+        }
+        list.textContent = "";
+        if (!state.notes.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No notes shared yet. Paste a link or snippet above to send it instantly.";
+          list.appendChild(empty);
+          return;
+        }
+        for (const n of state.notes) {
+          const row = document.createElement("div");
+          row.className = "row-item";
+
+          const left = document.createElement("div");
+          left.className = "file-meta";
+
+          const body = document.createElement("div");
+          body.className = "note-text";
+          body.textContent = n.text;
+
+          const sub = document.createElement("div");
+          sub.className = "file-sub";
+          sub.textContent = n.authorName + " · " + formatDate(n.createdAt);
+
+          left.appendChild(body);
+          left.appendChild(sub);
+
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn btn-sm btn-primary";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", async () => {
+            const ok = await copyTextSafe(n.text);
+            copyBtn.textContent = ok ? "Copied" : "Failed";
+            setTimeout(() => { copyBtn.textContent = "Copy"; }, 1400);
+          });
+          actions.appendChild(copyBtn);
+
+          if (allowDelete) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-sm btn-danger";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", () => deleteNote(n.id));
+            actions.appendChild(delBtn);
+          }
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          list.appendChild(row);
+        }
+      }
+
+      async function sendNote() {
+        const input = el("note-input");
+        const feedback = el("note-feedback");
+        const text = input.value.trim();
+        if (!text) return;
+        try {
+          const res = await fetch("/api/notes", {
+            method: "POST",
+            headers: authHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ text }),
+          });
+          if (res.ok) {
+            input.value = "";
+            feedback.textContent = "Sent";
+            setTimeout(() => { feedback.textContent = ""; }, 1600);
+            await loadNotes();
+          } else {
+            const data = await res.json().catch(() => ({}));
+            feedback.textContent = data.error || "Could not send note";
+          }
+        } catch (_) {
+          feedback.textContent = "Network error";
+        }
+      }
+
+      async function deleteNote(noteId) {
+        const res = await fetch("/api/notes/" + encodeURIComponent(noteId), {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        if (res.ok) await loadNotes();
+      }
+
+      async function clearNotes() {
+        if (!window.confirm("Clear all shared notes from this session?")) return;
+        const res = await fetch("/api/notes", {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        if (res.ok) await loadNotes();
+      }
+
+      function renderUploadItem(uid, fileName, totalBytes) {
+        const container = el("upload-queue");
+        const row = document.createElement("div");
+        row.className = "row-item";
+        row.id = "up-" + uid;
+
+        const left = document.createElement("div");
+        left.className = "file-meta";
+
+        const title = document.createElement("div");
+        title.className = "file-name";
+        title.textContent = fileName;
+
+        const status = document.createElement("div");
+        status.className = "file-sub mono";
+        status.id = "up-st-" + uid;
+        status.textContent = "0% · " + formatBytes(totalBytes);
+
+        const wrap = document.createElement("div");
+        wrap.className = "progress-wrap";
+        const bar = document.createElement("div");
+        bar.className = "progress-bar";
+        bar.id = "up-bar-" + uid;
+        bar.style.width = "0%";
+        wrap.appendChild(bar);
+
+        left.appendChild(title);
+        left.appendChild(status);
+        left.appendChild(wrap);
+
+        const controls = document.createElement("div");
+        controls.className = "row-actions";
+        controls.id = "up-ctrl-" + uid;
+
+        const pauseBtn = document.createElement("button");
+        pauseBtn.type = "button";
+        pauseBtn.className = "btn btn-sm hidden";
+        pauseBtn.id = "up-pause-" + uid;
+        pauseBtn.textContent = "Pause";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-sm";
+        cancelBtn.id = "up-btn-" + uid;
+        cancelBtn.textContent = "Cancel";
+
+        controls.appendChild(pauseBtn);
+        controls.appendChild(cancelBtn);
+
+        row.appendChild(left);
+        row.appendChild(controls);
+        container.prepend(row);
+      }
+
+      function createSpeedTracker() {
+        let lastBytes = 0;
+        let lastTime = Date.now();
+        let ema = 0;
+        return {
+          reset(bytes) { lastBytes = bytes; lastTime = Date.now(); ema = 0; },
+          sample(bytes) {
+            const now = Date.now();
+            const dt = (now - lastTime) / 1000;
+            if (dt < 0.15) return ema;
+            const inst = Math.max(0, bytes - lastBytes) / dt;
+            ema = ema <= 0 ? inst : (0.35 * inst + 0.65 * ema);
+            lastBytes = bytes;
+            lastTime = now;
+            return ema;
+          },
+        };
+      }
+
+      function formatEta(seconds) {
+        if (!Number.isFinite(seconds) || seconds <= 0) return "";
+        const s = Math.round(seconds);
+        if (s < 60) return s + "s left";
+        if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s left";
+        return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m left";
+      }
+
+      function uploadFiles(fileList) {
+        for (const file of Array.from(fileList)) {
+          if (file.size >= CHUNK_THRESHOLD_BYTES) {
+            uploadFileChunked(file);
+          } else {
+            uploadFileDirect(file);
+          }
+        }
+      }
+
+      function uploadFileDirect(file) {
+        const uid = Math.random().toString(36).slice(2, 10);
+        renderUploadItem(uid, file.name, file.size);
+        const speedTracker = createSpeedTracker();
+        speedTracker.reset(0);
+
+        const xhr = new XMLHttpRequest();
+        state.activeXhrs.set(uid, xhr);
+        const cancelBtn = el("up-btn-" + uid);
+        if (cancelBtn) cancelBtn.addEventListener("click", () => xhr.abort());
+
+        xhr.open("POST", "/api/upload", true);
+        xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+        xhr.setRequestHeader("X-File-Name", encodeURIComponent(file.name));
+        if (state.token) xhr.setRequestHeader("Authorization", "Bearer " + state.token);
+
+        xhr.upload.onprogress = (ev) => {
+          if (!ev.lengthComputable) return;
+          const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+          const bps = speedTracker.sample(ev.loaded);
+          const eta = bps > 0 ? formatEta((ev.total - ev.loaded) / bps) : "";
+          const bar = el("up-bar-" + uid);
+          const st = el("up-st-" + uid);
+          if (bar) bar.style.width = pct + "%";
+          if (st) {
+            st.textContent = pct + "% · " + formatBytes(ev.loaded) + " / " + formatBytes(ev.total) +
+              (bps > 0 ? " · " + formatBytes(bps) + "/s" : "") + (eta ? " · " + eta : "");
+          }
+        };
+
+        xhr.onload = () => {
+          state.activeXhrs.delete(uid);
+          const bar = el("up-bar-" + uid);
+          const st = el("up-st-" + uid);
+          const ctrl = el("up-ctrl-" + uid);
+          if (ctrl) ctrl.remove();
+          if (xhr.status >= 200 && xhr.status < 300) {
+            if (bar) { bar.style.width = "100%"; bar.classList.add("done"); }
+            if (st) st.textContent = "Uploaded · " + formatBytes(file.size);
+            try {
+              const saved = JSON.parse(xhr.responseText);
+              if (saved && saved.id && !el("search-input").value.trim() && el("sort-select").value === "date") {
+                state.files = [saved].concat(state.files.filter((f) => f.id !== saved.id));
+                renderFiles();
+              }
+            } catch (_) {}
+            loadFiles();
+          } else {
+            if (bar) bar.classList.add("fail");
+            let msg = "Upload failed";
+            try { msg = JSON.parse(xhr.responseText).error || msg; } catch (_) {}
+            if (st) st.textContent = msg;
+          }
+        };
+
+        xhr.onerror = () => {
+          state.activeXhrs.delete(uid);
+          const bar = el("up-bar-" + uid);
+          const st = el("up-st-" + uid);
+          const ctrl = el("up-ctrl-" + uid);
+          if (ctrl) ctrl.remove();
+          if (bar) bar.classList.add("fail");
+          if (st) st.textContent = "Network error during upload";
+        };
+
+        xhr.onabort = () => {
+          state.activeXhrs.delete(uid);
+          const st = el("up-st-" + uid);
+          const ctrl = el("up-ctrl-" + uid);
+          if (ctrl) ctrl.remove();
+          if (st) st.textContent = "Cancelled";
+        };
+
+        xhr.send(file);
+      }
+
+      async function uploadFileChunked(file) {
+        const uid = Math.random().toString(36).slice(2, 10);
+        renderUploadItem(uid, file.name, file.size);
+        const pauseBtn = el("up-pause-" + uid);
+        const cancelBtn = el("up-btn-" + uid);
+        const bar = el("up-bar-" + uid);
+        const st = el("up-st-" + uid);
+        const ctrl = el("up-ctrl-" + uid);
+        if (pauseBtn) pauseBtn.classList.remove("hidden");
+
+        const job = {
+          uid,
+          file,
+          uploadId: null,
+          chunkSize: DEFAULT_CHUNK_SIZE,
+          offset: 0,
+          paused: false,
+          cancelled: false,
+          currentXhr: null,
+          speedTracker: createSpeedTracker(),
+        };
+        state.uploadJobs.set(uid, job);
+
+        const updateUi = (bytesSoFar, labelOverride) => {
+          const pct = file.size > 0 ? Math.min(100, Math.round((bytesSoFar / file.size) * 100)) : 0;
+          if (bar) bar.style.width = pct + "%";
+          if (!st) return;
+          if (labelOverride) {
+            st.textContent = labelOverride;
+            return;
+          }
+          const bps = job.speedTracker.sample(bytesSoFar);
+          const eta = bps > 0 ? formatEta((file.size - bytesSoFar) / bps) : "";
+          st.textContent = pct + "% · " + formatBytes(bytesSoFar) + " / " + formatBytes(file.size) +
+            (bps > 0 ? " · " + formatBytes(bps) + "/s" : "") + (eta ? " · " + eta : "");
+        };
+
+        async function runLoop() {
+          if (bar) bar.classList.remove("fail");
+          job.paused = false;
+          if (pauseBtn) { pauseBtn.textContent = "Pause"; pauseBtn.disabled = false; }
+
+          try {
+            if (!job.uploadId) {
+              updateUi(0, "Starting resumable upload...");
+              const initRes = await fetch("/api/upload/init", {
+                method: "POST",
+                headers: Object.assign({ "Content-Type": "application/json" }, authHeaders()),
+                body: JSON.stringify({ fileName: file.name, totalBytes: file.size }),
+              });
+              const initData = await initRes.json().catch(() => ({}));
+              if (!initRes.ok) {
+                if (bar) bar.classList.add("fail");
+                updateUi(0, initData.error || "Could not start upload");
+                if (ctrl) ctrl.remove();
+                return;
+              }
+              job.uploadId = initData.uploadId;
+              job.chunkSize = initData.chunkSize || DEFAULT_CHUNK_SIZE;
+              job.offset = initData.offset || 0;
+            } else {
+              const stRes = await fetch("/api/upload/" + encodeURIComponent(job.uploadId), {
+                headers: authHeaders(),
+              });
+              if (stRes.ok) {
+                const stData = await stRes.json();
+                job.offset = stData.offset || job.offset;
+              }
+            }
+
+            job.speedTracker.reset(job.offset);
+
+            while (job.offset < file.size && !job.paused && !job.cancelled) {
+              const end = Math.min(file.size, job.offset + job.chunkSize);
+              const slice = file.slice(job.offset, end);
+
+              const result = await new Promise((resolve) => {
+                const xhr = new XMLHttpRequest();
+                job.currentXhr = xhr;
+                xhr.open("PUT", "/api/upload/" + encodeURIComponent(job.uploadId), true);
+                xhr.setRequestHeader("Content-Type", "application/octet-stream");
+                xhr.setRequestHeader("Upload-Offset", String(job.offset));
+                if (state.token) xhr.setRequestHeader("Authorization", "Bearer " + state.token);
+
+                xhr.upload.onprogress = (ev) => {
+                  if (ev.lengthComputable) updateUi(job.offset + ev.loaded);
+                };
+                xhr.onload = () => {
+                  job.currentXhr = null;
+                  let body = {};
+                  try { body = JSON.parse(xhr.responseText); } catch (_) {}
+                  resolve({ status: xhr.status, body });
+                };
+                xhr.onerror = () => { job.currentXhr = null; resolve({ status: 0, body: {} }); };
+                xhr.onabort = () => { job.currentXhr = null; resolve({ status: -1, body: {} }); };
+                xhr.send(slice);
+              });
+
+              if (job.cancelled) return;
+              if (job.paused || result.status === -1) {
+                updateUi(job.offset, "Paused · " + formatBytes(job.offset) + " / " + formatBytes(file.size));
+                if (pauseBtn) pauseBtn.textContent = "Resume";
+                return;
+              }
+              if (result.status === 409 && typeof result.body.offset === "number") {
+                job.offset = result.body.offset;
+                continue;
+              }
+              if (result.status < 200 || result.status >= 300) {
+                if (bar) bar.classList.add("fail");
+                updateUi(job.offset, (result.body.error || "Connection interrupted") + " — tap Resume");
+                job.paused = true;
+                if (pauseBtn) pauseBtn.textContent = "Resume";
+                return;
+              }
+              job.offset = typeof result.body.offset === "number" ? result.body.offset : end;
+              updateUi(job.offset);
+            }
+
+            if (job.offset >= file.size && !job.cancelled) {
+              if (bar) { bar.style.width = "100%"; bar.classList.add("done"); }
+              if (ctrl) ctrl.remove();
+              updateUi(file.size, "Uploaded · " + formatBytes(file.size));
+              state.uploadJobs.delete(uid);
+              loadFiles();
+            }
+          } catch (_) {
+            if (bar) bar.classList.add("fail");
+            job.paused = true;
+            if (pauseBtn) pauseBtn.textContent = "Resume";
+            updateUi(job.offset, "Connection interrupted — tap Resume");
+          }
+        }
+
+        if (pauseBtn) {
+          pauseBtn.addEventListener("click", () => {
+            if (job.paused) {
+              runLoop();
+            } else {
+              job.paused = true;
+              pauseBtn.textContent = "Resume";
+              if (job.currentXhr) job.currentXhr.abort();
+            }
+          });
+        }
+
+        if (cancelBtn) {
+          cancelBtn.addEventListener("click", async () => {
+            job.cancelled = true;
+            if (job.currentXhr) job.currentXhr.abort();
+            if (job.uploadId) {
+              try {
+                await fetch("/api/upload/" + encodeURIComponent(job.uploadId), {
+                  method: "DELETE",
+                  headers: authHeaders(),
+                });
+              } catch (_) {}
+            }
+            if (ctrl) ctrl.remove();
+            updateUi(job.offset, "Cancelled");
+            state.uploadJobs.delete(uid);
+          });
+        }
+
+        runLoop();
+      }
+
+      function renderTransfers() {
+        const list = el("transfers-list");
+        list.textContent = "";
+        const items = Array.from(state.transfers.values())
+          .sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))
+          .slice(0, 8);
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "Transfers will appear here in real time.";
+          list.appendChild(empty);
+          return;
+        }
+        for (const t of items) {
+          const row = document.createElement("div");
+          row.className = "row-item";
+
+          const left = document.createElement("div");
+          left.className = "file-meta";
+
+          const title = document.createElement("div");
+          title.className = "file-name";
+          title.textContent = (t.direction === "UPLOAD" ? "↑ " : "↓ ") + t.fileName;
+
+          const pct = Math.round((t.progress || 0) * 100);
+          const sub = document.createElement("div");
+          sub.className = "file-sub mono";
+          sub.textContent = t.status + " · " + pct + "% · " + formatBytes(t.fileSizeBytes);
+
+          const wrap = document.createElement("div");
+          wrap.className = "progress-wrap";
+          const bar = document.createElement("div");
+          bar.className = "progress-bar" + (t.status === "COMPLETED" ? " done" : t.status === "FAILED" ? " fail" : "");
+          bar.style.width = pct + "%";
+          wrap.appendChild(bar);
+
+          left.appendChild(title);
+          left.appendChild(sub);
+          left.appendChild(wrap);
+          row.appendChild(left);
+          list.appendChild(row);
+        }
+      }
+
+      const wpState = {
+        data: null,
+        joined: false,
+        clockOffsetMs: 0,
+        loadedFileId: null,
+        mediaEl: null,
+        driftTimer: null,
+        endedTimer: null,
+        muted: false,
+        volume: 1,
+        reqId: 0,
+      };
+
+      function formatMediaClock(ms) {
+        const total = Math.max(0, Math.floor((ms || 0) / 1000));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const pad = (n) => (n < 10 ? "0" + n : String(n));
+        return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
+      }
+
+      function computeWpTargetMs(data) {
+        if (!data || !data.active) return 0;
+        let target = Math.max(0, Number(data.positionMs) || 0);
+        if (data.isPlaying && data.updatedAtEpochMs) {
+          const estServerNow = Date.now() + wpState.clockOffsetMs;
+          target += Math.max(0, estServerNow - Number(data.updatedAtEpochMs));
+        }
+        if (data.durationMs && data.durationMs > 0) {
+          target = Math.min(target, Number(data.durationMs));
+        }
+        return target;
+      }
+
+      function setWpStatus(label, okStyle) {
+        const pill = el("wp-status-pill");
+        el("wp-status-text").textContent = label;
+        if (okStyle === "live") {
+          pill.style.background = "var(--success-soft)";
+          pill.style.color = "var(--success)";
+        } else if (okStyle === "warn") {
+          pill.style.background = "rgba(217,119,6,0.16)";
+          pill.style.color = "var(--text)";
+        } else {
+          pill.style.background = "var(--accent-soft)";
+          pill.style.color = "var(--accent)";
+        }
+      }
+
+      function clearWpMediaElement() {
+        if (wpState.driftTimer) { clearInterval(wpState.driftTimer); wpState.driftTimer = null; }
+        if (wpState.mediaEl) {
+          try {
+            wpState.mediaEl.pause();
+            wpState.mediaEl.removeAttribute("src");
+            wpState.mediaEl.load();
+          } catch (_) {}
+          wpState.mediaEl = null;
+        }
+        wpState.loadedFileId = null;
+        el("wp-media-slot").textContent = "";
+        el("wp-autoplay-overlay").classList.add("hidden");
+        el("wp-error-overlay").classList.add("hidden");
+      }
+
+      function leaveWatchParty(showEndedBanner) {
+        wpState.joined = false;
+        clearWpMediaElement();
+        el("wp-player-wrap").classList.add("hidden");
+        el("wp-lobby").classList.remove("hidden");
+        if (showEndedBanner) {
+          const b = el("watch-party-ended-banner");
+          b.classList.remove("hidden");
+          if (wpState.endedTimer) clearTimeout(wpState.endedTimer);
+          wpState.endedTimer = setTimeout(() => b.classList.add("hidden"), 5000);
+        }
+      }
+
+      function applyWatchPartySnapshot(incoming, isLiveEvent) {
+        if (!incoming) return;
+        const prev = wpState.data;
+        if (prev && incoming.revision < prev.revision) return;
+        if (incoming.serverNowMs) {
+          wpState.clockOffsetMs = Number(incoming.serverNowMs) - Date.now();
+        }
+        wpState.data = incoming;
+
+        const section = el("watch-party-section");
+        if (!incoming.active || !incoming.fileId) {
+          const wasJoined = wpState.joined;
+          section.classList.add("hidden");
+          if (wasJoined || (isLiveEvent && prev && prev.active)) {
+            leaveWatchParty(true);
+          } else {
+            leaveWatchParty(false);
+          }
+          return;
+        }
+
+        el("watch-party-ended-banner").classList.add("hidden");
+        section.classList.remove("hidden");
+        el("wp-title").textContent = incoming.fileName || "Watch Party";
+        const kind = incoming.mediaType === "AUDIO" ? "Audio" : "Video";
+        el("wp-media-meta").textContent = kind + " · Host controls playback · " + (incoming.isPlaying ? "Playing now" : "Paused by host");
+        el("wp-subtitle").textContent = kind + " · Synced automatically · Host controls playback";
+        setWpStatus(incoming.isPlaying ? "Live" : "Host paused", incoming.isPlaying ? "live" : "idle");
+
+        if (wpState.joined) {
+          if (wpState.loadedFileId !== incoming.fileId) {
+            mountWatchPartyMedia(incoming);
+          } else {
+            syncWatchPartyPlayback(true);
+          }
+        }
+      }
+
+      async function loadWatchParty() {
+        const reqId = ++wpState.reqId;
+        try {
+          const res = await fetch("/api/watch-party", { headers: authHeaders(), cache: "no-store" });
+          if (reqId !== wpState.reqId) return;
+          if (res.status === 401 || res.status === 403) {
+            el("watch-party-section").classList.add("hidden");
+            leaveWatchParty(false);
+            return;
+          }
+          if (!res.ok) return;
+          const snap = await res.json();
+          applyWatchPartySnapshot(snap, false);
+        } catch (_) {}
+      }
+
+      function mountWatchPartyMedia(data) {
+        clearWpMediaElement();
+        wpState.loadedFileId = data.fileId;
+        const slot = el("wp-media-slot");
+        const isAudio = data.mediaType === "AUDIO";
+        const q = state.token ? "&token=" + encodeURIComponent(state.token) : "";
+        const streamUrl = "/api/files/" + encodeURIComponent(data.fileId) + "?inline=1" + q;
+        const downloadUrl = "/api/files/" + encodeURIComponent(data.fileId) + (state.token ? "?token=" + encodeURIComponent(state.token) : "");
+        el("wp-download-fallback").href = downloadUrl;
+        el("wp-fullscreen-btn").classList.toggle("hidden", isAudio);
+
+        const media = document.createElement(isAudio ? "audio" : "video");
+        media.preload = "auto";
+        media.controls = false;
+        media.playsInline = true;
+        media.setAttribute("playsinline", "");
+        media.muted = wpState.muted;
+        media.volume = wpState.volume;
+        media.src = streamUrl;
+        if (isAudio) {
+          media.style.display = "none";
+          const box = document.createElement("div");
+          box.className = "wp-audio-box";
+          const t = document.createElement("div");
+          t.className = "wp-audio-title";
+          t.textContent = data.fileName || "Audio Track";
+          const s = document.createElement("div");
+          s.className = "wp-audio-sub";
+          s.textContent = "Synced music stream · Host controls playback";
+          box.appendChild(t);
+          box.appendChild(s);
+          slot.appendChild(box);
+        }
+        slot.appendChild(media);
+        wpState.mediaEl = media;
+
+        media.addEventListener("loadedmetadata", () => {
+          const targetSec = computeWpTargetMs(wpState.data) / 1000;
+          if (targetSec > 0.3 && (!media.duration || targetSec < media.duration)) {
+            try { media.currentTime = targetSec; } catch (_) {}
+          }
+          syncWatchPartyPlayback(true);
+        });
+        media.addEventListener("canplay", () => {
+          if (wpState.data && wpState.data.isPlaying) syncWatchPartyPlayback(false);
+        });
+        media.addEventListener("error", () => {
+          el("wp-error-text").textContent = "This browser cannot play this media format directly.";
+          el("wp-error-overlay").classList.remove("hidden");
+          setWpStatus("Format unsupported", "warn");
+        });
+
+        syncWatchPartyPlayback(true);
+        if (wpState.driftTimer) clearInterval(wpState.driftTimer);
+        wpState.driftTimer = setInterval(() => syncWatchPartyPlayback(false), 1000);
+      }
+
+      function syncWatchPartyPlayback(forceJump) {
+        const data = wpState.data;
+        const media = wpState.mediaEl;
+        if (!wpState.joined || !data || !data.active || !media) return;
+
+        const targetMs = computeWpTargetMs(data);
+        const curMs = (media.currentTime || 0) * 1000;
+        const durMs = (data.durationMs && data.durationMs > 0)
+          ? Number(data.durationMs)
+          : (Number.isFinite(media.duration) && media.duration > 0 ? media.duration * 1000 : 0);
+
+        el("wp-time-label").textContent = formatMediaClock(curMs) + " / " + formatMediaClock(durMs);
+        el("wp-progress-fill").style.width = durMs > 0 ? Math.min(100, (curMs / durMs) * 100) + "%" : "0%";
+
+        if (!data.isPlaying) {
+          el("wp-autoplay-overlay").classList.add("hidden");
+          if (!media.paused) { try { media.pause(); } catch (_) {} }
+          media.playbackRate = 1.0;
+          if (Math.abs(targetMs - curMs) >= 600 && media.readyState >= 1) {
+            try { media.currentTime = targetMs / 1000; } catch (_) {}
+          }
+          setWpStatus("Host paused", "idle");
+          return;
+        }
+
+        if (media.readyState < 2) {
+          setWpStatus("Buffering…", "warn");
+          return;
+        }
+
+        const driftMs = targetMs - curMs;
+        const absDrift = Math.abs(driftMs);
+        if (forceJump || absDrift >= 2000) {
+          try { media.currentTime = targetMs / 1000; } catch (_) {}
+          media.playbackRate = 1.0;
+          setWpStatus("Live · Synced", "live");
+        } else if (absDrift >= 350) {
+          media.playbackRate = driftMs > 0 ? 1.06 : 0.94;
+          setWpStatus("Adjusting sync…", "warn");
+        } else {
+          media.playbackRate = 1.0;
+          setWpStatus("Live · Synced", "live");
+        }
+
+        if (media.paused) {
+          const p = media.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              el("wp-autoplay-overlay").classList.add("hidden");
+            }).catch(() => {
+              el("wp-autoplay-overlay").classList.remove("hidden");
+            });
+          }
+        }
+      }
+
+      el("wp-join-btn").addEventListener("click", async () => {
+        await loadWatchParty();
+        if (!wpState.data || !wpState.data.active) return;
+        wpState.joined = true;
+        el("wp-lobby").classList.add("hidden");
+        el("wp-player-wrap").classList.remove("hidden");
+        mountWatchPartyMedia(wpState.data);
+      });
+
+      el("wp-tap-play-btn").addEventListener("click", () => {
+        if (!wpState.mediaEl) return;
+        wpState.mediaEl.muted = wpState.muted;
+        const p = wpState.mediaEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            el("wp-autoplay-overlay").classList.add("hidden");
+            syncWatchPartyPlayback(true);
+          }).catch(() => {});
+        }
+      });
+
+      el("wp-mute-btn").addEventListener("click", () => {
+        wpState.muted = !wpState.muted;
+        el("wp-mute-btn").textContent = wpState.muted ? "Unmute" : "Mute";
+        if (wpState.mediaEl) wpState.mediaEl.muted = wpState.muted;
+      });
+
+      el("wp-volume-slider").addEventListener("input", (e) => {
+        const v = Number(e.target.value);
+        if (!Number.isFinite(v)) return;
+        wpState.volume = Math.max(0, Math.min(1, v));
+        if (wpState.volume > 0 && wpState.muted) {
+          wpState.muted = false;
+          el("wp-mute-btn").textContent = "Mute";
+        }
+        if (wpState.mediaEl) {
+          wpState.mediaEl.volume = wpState.volume;
+          wpState.mediaEl.muted = wpState.muted;
+        }
+      });
+
+      el("wp-fullscreen-btn").addEventListener("click", () => {
+        const target = el("wp-stage");
+        if (document.fullscreenElement) {
+          try { document.exitFullscreen(); } catch (_) {}
+        } else if (target.requestFullscreen) {
+          try { target.requestFullscreen(); } catch (_) {}
+        } else if (wpState.mediaEl && wpState.mediaEl.webkitEnterFullscreen) {
+          try { wpState.mediaEl.webkitEnterFullscreen(); } catch (_) {}
+        }
+      });
+
+      el("wp-resync-btn").addEventListener("click", async () => {
+        await loadWatchParty();
+        syncWatchPartyPlayback(true);
+      });
+
+      el("wp-leave-btn").addEventListener("click", () => leaveWatchParty(false));
+
+      function handleLiveMessage(raw) {
+        try {
+          const msg = JSON.parse(raw);
+          if (msg.type === "files_changed") loadFiles();
+          if (msg.type === "notes_changed") loadNotes();
+          if (msg.type === "watch_party_changed" && msg.data) {
+            applyWatchPartySnapshot(msg.data, true);
+          }
+          if (msg.type === "transfer_update" && msg.data && msg.data.id) {
+            state.transfers.set(msg.data.id, msg.data);
+            renderTransfers();
+            if (msg.data.status === "COMPLETED" && msg.data.direction === "UPLOAD") {
+              loadFiles();
+            }
+          }
+        } catch (_) {}
+      }
+
+      function canUseAuthenticatedApi() {
+        return Boolean(state.session) && (!state.session.pinRequired || Boolean(state.token));
+      }
+
+      function stopLiveUpdates() {
+        state.liveConnected = false;
+        leaveWatchParty(false);
+        el("watch-party-section").classList.add("hidden");
+        if (state.wsReconnectTimer) { clearTimeout(state.wsReconnectTimer); state.wsReconnectTimer = null; }
+        if (state.syncTimer) { clearInterval(state.syncTimer); state.syncTimer = null; }
+        if (state.ws) {
+          const oldWs = state.ws;
+          state.ws = null;
+          oldWs.onopen = oldWs.onmessage = oldWs.onerror = oldWs.onclose = null;
+          try { oldWs.close(); } catch (_) {}
+        }
+        if (state.sse) {
+          const oldSse = state.sse;
+          state.sse = null;
+          oldSse.onopen = oldSse.onmessage = oldSse.onerror = null;
+          try { oldSse.close(); } catch (_) {}
+        }
+      }
+
+      function scheduleLiveReconnect(delayMs) {
+        if (state.wsReconnectTimer) clearTimeout(state.wsReconnectTimer);
+        state.wsReconnectTimer = setTimeout(() => {
+          state.wsReconnectTimer = null;
+          if (canUseAuthenticatedApi()) connectLiveUpdates();
+        }, delayMs);
+      }
+
+      function connectSseFallback() {
+        if (typeof EventSource === "undefined") {
+          el("ws-status").textContent = "Auto-refreshing every 3s";
+          scheduleLiveReconnect(6000);
+          return;
+        }
+        if (state.sse) {
+          const oldSse = state.sse;
+          state.sse = null;
+          oldSse.onopen = oldSse.onmessage = oldSse.onerror = null;
+          try { oldSse.close(); } catch (_) {}
+        }
+        const q = state.token ? "?token=" + encodeURIComponent(state.token) : "";
+        const es = new EventSource("/api/events" + q);
+        state.sse = es;
+        es.onopen = () => {
+          if (state.sse !== es) return;
+          state.liveConnected = true;
+          el("ws-status").textContent = "Live via SSE";
+          loadFiles();
+          loadWatchParty();
+        };
+        es.onmessage = (evt) => {
+          if (state.sse !== es) return;
+          handleLiveMessage(evt.data);
+        };
+        es.onerror = () => {
+          if (state.sse !== es) return;
+          state.liveConnected = false;
+          el("ws-status").textContent = "Auto-syncing...";
+          try { es.close(); } catch (_) {}
+          state.sse = null;
+          scheduleLiveReconnect(4000);
+        };
+      }
+
+      function connectLiveUpdates() {
+        if (state.ws) {
+          const oldWs = state.ws;
+          state.ws = null;
+          oldWs.onopen = oldWs.onmessage = oldWs.onerror = oldWs.onclose = null;
+          try { oldWs.close(); } catch (_) {}
+        }
+        if (state.sse) {
+          const oldSse = state.sse;
+          state.sse = null;
+          oldSse.onopen = oldSse.onmessage = oldSse.onerror = null;
+          try { oldSse.close(); } catch (_) {}
+        }
+        if (!canUseAuthenticatedApi()) return;
+
+        let opened = false;
+        const proto = location.protocol === "https:" ? "wss://" : "ws://";
+        const q = state.token ? "?token=" + encodeURIComponent(state.token) : "";
+        let ws;
+        try {
+          ws = new WebSocket(proto + location.host + "/ws/transfers" + q);
+        } catch (_) {
+          connectSseFallback();
+          return;
+        }
+        state.ws = ws;
+        ws.onopen = () => {
+          if (state.ws !== ws) return;
+          opened = true;
+          state.liveConnected = true;
+          el("ws-status").textContent = "Live via WebSocket";
+          loadFiles();
+          loadWatchParty();
+        };
+        ws.onmessage = (evt) => {
+          if (state.ws !== ws) return;
+          handleLiveMessage(evt.data);
+        };
+        ws.onerror = () => {
+          if (state.ws !== ws) return;
+          state.liveConnected = false;
+        };
+        ws.onclose = () => {
+          if (state.ws !== ws) return;
+          state.ws = null;
+          state.liveConnected = false;
+          if (!canUseAuthenticatedApi()) return;
+          if (!opened) {
+            el("ws-status").textContent = "Switching to live stream...";
+            connectSseFallback();
+          } else {
+            el("ws-status").textContent = "Reconnecting...";
+            scheduleLiveReconnect(2500);
+          }
+        };
+      }
+
+      function startAutoSyncLoop() {
+        if (state.syncTimer) clearInterval(state.syncTimer);
+        let tick = 0;
+        state.syncTimer = setInterval(() => {
+          if (!canUseAuthenticatedApi()) return;
+          if (document.visibilityState !== "visible") return;
+          tick++;
+          // Poll fast when live socket is down, and do a quiet diff-guarded safety check even when connected
+          if (!state.liveConnected || tick % 3 === 0) {
+            loadFiles();
+            if (!state.liveConnected) loadWatchParty();
+          }
+        }, 3000);
+      }
+
+      // Wire events
+      const dropzone = el("dropzone");
+      const fileInput = el("file-input");
+      el("choose-files-btn").addEventListener("click", (e) => { e.stopPropagation(); fileInput.click(); });
+      dropzone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files.length) uploadFiles(e.target.files);
+        e.target.value = "";
+      });
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); });
+      });
+      dropzone.addEventListener("drop", (e) => {
+        if (e.dataTransfer && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+      });
+      el("search-input").addEventListener("input", () => {
+        if (state.searchTimer) clearTimeout(state.searchTimer);
+        state.searchTimer = setTimeout(loadFiles, 180);
+      });
+      el("sort-select").addEventListener("change", loadFiles);
+      el("refresh-btn").addEventListener("click", () => Promise.all([loadFiles(), loadNotes()]));
+      el("send-note-btn").addEventListener("click", sendNote);
+      el("clear-notes-btn").addEventListener("click", clearNotes);
+      el("note-input").addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") sendNote();
+      });
+      el("media-modal-close").addEventListener("click", closeMediaPreview);
+      el("media-modal").addEventListener("click", (e) => {
+        if (e.target === el("media-modal")) closeMediaPreview();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !el("media-modal").classList.contains("hidden")) {
+          closeMediaPreview();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && canUseAuthenticatedApi()) {
+          Promise.all([loadFiles(), loadNotes(), loadWatchParty()]);
+          if (!state.liveConnected) connectLiveUpdates();
+        }
+      });
+      window.addEventListener("focus", () => {
+        if (canUseAuthenticatedApi()) {
+          Promise.all([loadFiles(), loadWatchParty()]);
+          if (!state.liveConnected) connectLiveUpdates();
+        }
+      });
+      window.addEventListener("online", () => {
+        if (canUseAuthenticatedApi()) {
+          Promise.all([loadFiles(), loadNotes(), loadWatchParty()]);
+          connectLiveUpdates();
+        }
+      });
+
+      const cleanupOnUnload = () => {
+        closeMediaPreview();
+        stopLiveUpdates();
+      };
+      window.addEventListener("pagehide", cleanupOnUnload);
+      window.addEventListener("beforeunload", cleanupOnUnload);
+
+      extractQrPinFromUrl();
+      renderTransfers();
+      loadSession();
+    })();
+  </script>
+</body>
+</html>

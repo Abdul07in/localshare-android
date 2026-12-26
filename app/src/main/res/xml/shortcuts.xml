@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_files"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_files"
+        android:shortcutShortLabel="@string/shortcut_files_short"
+        android:shortcutLongLabel="@string/shortcut_files_long">
+        <intent
+            android:action="com.example.shortcut.OPEN_FILES"
+            android:targetPackage="com.aistudio.localshare.kxmrvq"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="open_transfers"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transfers"
+        android:shortcutShortLabel="@string/shortcut_transfers_short"
+        android:shortcutLongLabel="@string/shortcut_transfers_long">
+        <intent
+            android:action="com.example.shortcut.OPEN_TRANSFERS"
+            android:targetPackage="com.aistudio.localshare.kxmrvq"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="open_hotspot"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_hotspot"
+        android:shortcutShortLabel="@string/shortcut_hotspot_short"
+        android:shortcutLongLabel="@string/shortcut_hotspot_long">
+        <intent
+            android:action="com.example.shortcut.OPEN_HOTSPOT"
+            android:targetPackage="com.aistudio.localshare.kxmrvq"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>
